@@ -1,0 +1,6 @@
+spring:
+  mail:
+    host: mailpit
+    port: 1025
+app:
+  public-url: http://localhost:8080

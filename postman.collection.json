@@ -1,0 +1,200 @@
+{
+  "info": {
+    "name": "BoxDrawer",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [{ "key": "token", "value": "{{token}}", "type": "string" }]
+  },
+  "variable": [
+    { "key": "gw", "value": "http://localhost:8080" },
+    { "key": "keycloak", "value": "http://localhost:8180" },
+    { "key": "token", "value": "" },
+    { "key": "shareToken", "value": "PASTE_TOKEN_FROM_EMAIL" }
+  ],
+  "item": [
+    {
+      "name": "1. Get a token",
+      "event": [
+        {
+          "listen": "test",
+          "script": {
+            "type": "text/javascript",
+            "exec": [
+              "const json = pm.response.json();",
+              "pm.collectionVariables.set('token', json.access_token);"
+            ]
+          }
+        }
+      ],
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/x-www-form-urlencoded"
+          }
+        ],
+        "body": {
+          "mode": "urlencoded",
+          "urlencoded": [
+            { "key": "grant_type", "value": "password" },
+            { "key": "client_id", "value": "boxdrawer-client" },
+            { "key": "username", "value": "demo" },
+            { "key": "password", "value": "demo" }
+          ]
+        },
+        "url": {
+          "raw": "{{keycloak}}/realms/boxdrawer/protocol/openid-connect/token",
+          "host": ["{{keycloak}}"],
+          "path": ["realms", "boxdrawer", "protocol", "openid-connect", "token"]
+        }
+      }
+    },
+    {
+      "name": "No token -> 401",
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{gw}}/api/boards",
+          "host": ["{{gw}}"],
+          "path": ["api", "boards"]
+        }
+      }
+    },
+    {
+      "name": "Create a board",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"name\": \"My first board\" }",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{gw}}/api/boards",
+          "host": ["{{gw}}"],
+          "path": ["api", "boards"]
+        }
+      }
+    },
+    {
+      "name": "Voice command: grid",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"boardId\": 1, \"text\": \"draw a grid of 4 by 4 squares\" }",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{gw}}/api/commands",
+          "host": ["{{gw}}"],
+          "path": ["api", "commands"]
+        }
+      }
+    },
+    {
+      "name": "Voice command: link",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"boardId\": 1, \"text\": \"map square 1 to square 6 label depends on\" }",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{gw}}/api/commands",
+          "host": ["{{gw}}"],
+          "path": ["api", "commands"]
+        }
+      }
+    },
+    {
+      "name": "Command history",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{gw}}/api/commands?boardId=1",
+          "host": ["{{gw}}"],
+          "path": ["api", "commands"],
+          "query": [{ "key": "boardId", "value": "1" }]
+        }
+      }
+    },
+    {
+      "name": "Get the board",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{gw}}/api/boards/1",
+          "host": ["{{gw}}"],
+          "path": ["api", "boards", "1"]
+        }
+      }
+    },
+    {
+      "name": "Tag the board",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "{{gw}}/api/boards/1/tags/important",
+          "host": ["{{gw}}"],
+          "path": ["api", "boards", "1", "tags", "important"]
+        }
+      }
+    },
+    {
+      "name": "Share the board (email appears in http://localhost:8025)",
+      "request": {
+        "method": "POST",
+        "header": [{ "key": "Content-Type", "value": "application/json" }],
+        "body": {
+          "mode": "raw",
+          "raw": "{ \"email\": \"friend@example.com\" }",
+          "options": { "raw": { "language": "json" } }
+        },
+        "url": {
+          "raw": "{{gw}}/api/boards/1/share",
+          "host": ["{{gw}}"],
+          "path": ["api", "boards", "1", "share"]
+        }
+      }
+    },
+    {
+      "name": "Download the board as Excalidraw",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{gw}}/api/boards/1/export",
+          "host": ["{{gw}}"],
+          "path": ["api", "boards", "1", "export"]
+        }
+      }
+    },
+    {
+      "name": "One-time share link (no JWT, second call -> 410)",
+      "request": {
+        "auth": { "type": "noauth" },
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "{{gw}}/api/shared/{{shareToken}}",
+          "host": ["{{gw}}"],
+          "path": ["api", "shared", "{{shareToken}}"]
+        }
+      }
+    }
+  ]
+}

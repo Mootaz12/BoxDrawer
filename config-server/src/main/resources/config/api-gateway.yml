@@ -1,0 +1,20 @@
+spring:
+  security:
+    oauth2:
+      resourceserver:
+        jwt:
+          jwk-set-uri: http://keycloak:8080/realms/boxdrawer/protocol/openid-connect/certs
+  cloud:
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          include-expression: metadata['api-path'] != null
+          predicates:
+            - name: Path
+              args:
+                patterns: "metadata['api-path']"
+          filters:
+            - name: StripPrefix
+              args:
+                parts: "1"

@@ -1,0 +1,10 @@
+spring:
+  datasource:
+    url: jdbc:mysql://mysql:3306/command_db
+clients:
+  diagram-service:
+    name: diagram-service
+eureka:
+  instance:
+    metadata-map:
+      api-path: /api/commands/**

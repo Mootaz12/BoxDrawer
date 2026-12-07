@@ -10,6 +10,7 @@ import java.util.UUID;
 public class ShareToken {
 
     @Id
+    @Column(columnDefinition = "CHAR(36)")
     private String token = UUID.randomUUID().toString();
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)

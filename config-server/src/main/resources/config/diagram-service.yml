@@ -1,0 +1,7 @@
+spring:
+  datasource:
+    url: jdbc:mysql://mysql:3306/diagram_db
+eureka:
+  instance:
+    metadata-map:
+      api-path: "/api/{resource:boards|shared}/**"
